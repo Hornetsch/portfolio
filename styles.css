@@ -1906,7 +1906,7 @@ html[data-theme="night"] .about__note {
   position: relative;
   overflow: hidden;
   border-radius: calc(var(--radius) - 8px);
-  background: linear-gradient(140deg, var(--blush), var(--cream-deep));
+  /* background: linear-gradient(140deg, var(--blush), var(--cream-deep)); */
 }
 
 .card__frame img {
