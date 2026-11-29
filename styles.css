@@ -3712,6 +3712,31 @@ html[data-theme="night"] .footer__sign {
   border-radius: calc(var(--radius-lg) - 10px);
 }
 
+.refsheet[data-title] {
+  position: relative;
+  cursor: zoom-in;
+}
+
+.refsheet:hover .card__peek,
+.refsheet:focus-visible .card__peek {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* Tall sheet: cap the width so it doesn't eat the whole screen on desktop. */
+.refsheet--tos {
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+/* No hover on touch, so keep the zoom hint visible there. */
+@media (hover: none) {
+  .refsheet .card__peek {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .emotes__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 20vw, 210px), 1fr));

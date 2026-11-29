@@ -504,6 +504,7 @@
   var lightboxPrev = pick("#lightboxPrev");
   var lightboxNext = pick("#lightboxNext");
   var currentIndex = 0;
+  var currentItems = [];
   var lastFocused = null;
 
   function visibleCards() {
@@ -517,13 +518,15 @@
       return;
     }
     var items = list || visibleCards();
+    currentItems = items;
     currentIndex = items.indexOf(card);
     var full = card.getAttribute("data-title") || "Artwork";
     var meta = pick(".card__info p", card);
+    var metaText = card.getAttribute("data-meta") || (meta ? meta.textContent : "");
     var image = pick("img", card);
 
     lightboxTitle.textContent = full;
-    lightboxMeta.textContent = meta ? meta.textContent : "";
+    lightboxMeta.textContent = metaText;
     lightboxIndex.textContent = (currentIndex + 1) + " / " + items.length;
     lightboxLoader.classList.add("is-active");
     lightboxImage.classList.remove("is-loaded");
@@ -545,7 +548,7 @@
     loader.src = source;
   }
 
-  function openLightbox(card) {
+  function openLightbox(card, list) {
     if (!lightbox) {
       return;
     }
@@ -555,7 +558,7 @@
     window.requestAnimationFrame(function () {
       lightbox.classList.add("is-open");
     });
-    showCard(card);
+    showCard(card, list);
     if (lightboxClose) {
       lightboxClose.focus();
     }
@@ -579,7 +582,7 @@
   }
 
   function stepLightbox(direction) {
-    var items = visibleCards();
+    var items = currentItems.length ? currentItems : visibleCards();
     if (!items.length) {
       return;
     }
@@ -587,7 +590,7 @@
     var nextCard = items[currentIndex];
     showCard(nextCard, items);
     var thumbs = pickAll(".card", galleryGrid);
-    if (thumbs.indexOf(nextCard) !== -1) {
+    if (galleryGrid && thumbs.indexOf(nextCard) !== -1) {
       nextCard.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
     }
   }
@@ -595,6 +598,23 @@
   allCards.forEach(function (card) {
     card.addEventListener("click", function () {
       openLightbox(card);
+    });
+  });
+
+  /* Commission + ToS sheets open in the same viewer as their own little set. */
+  var sheets = pickAll(".refsheet[data-title]");
+  sheets.forEach(function (sheet) {
+    sheet.setAttribute("tabindex", "0");
+    sheet.setAttribute("role", "button");
+    sheet.setAttribute("aria-label", "View full size: " + sheet.getAttribute("data-title"));
+    sheet.addEventListener("click", function () {
+      openLightbox(sheet, sheets);
+    });
+    sheet.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openLightbox(sheet, sheets);
+      }
     });
   });
 
